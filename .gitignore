@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# dataset is outside the repo
+data/speech_commands_v0.02
