@@ -1,0 +1,23 @@
+"""Settings shared by all scripts."""
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(os.environ.get("SPEECH_COMMANDS", ROOT / "data" / "speech_commands_v0.02"))
+CACHE = ROOT / "cache"          # decoded audio (git-ignored)
+RESULTS = ROOT / "results"
+
+SR = 16000
+CLIP = SR  # 1 s
+
+COMMANDS = ["yes", "no", "up", "down", "left", "right", "on", "off", "stop", "go"]
+UNKNOWN, SILENCE = "_unknown_", "_silence_"
+LABELS = COMMANDS + [UNKNOWN, SILENCE]
+N_CLASSES = len(LABELS)
+
+# log-mel front end
+N_FFT = 480      # 30 ms
+HOP = 160        # 10 ms
+N_MELS = 40
+
+SEED = 0
