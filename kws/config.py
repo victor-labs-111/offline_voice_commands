@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.environ.get("SPEECH_COMMANDS", ROOT / "data" / "speech_commands_v0.02"))
 CACHE = ROOT / "cache"          # decoded audio (git-ignored)
+MODELS = ROOT / "models"
 RESULTS = ROOT / "results"
 
 SR = 16000
@@ -21,3 +22,11 @@ HOP = 160        # 10 ms
 N_MELS = 40
 
 SEED = 0
+
+# training
+UNKNOWN_PER_EPOCH = 10000
+SILENCE_PER_EPOCH = 4000
+EPOCHS = 15
+BATCH = 128
+LR = 1e-3
+SILENCE_EVAL_FRACTION = 0.1   # silence clips added to val/test, relative to split size

@@ -1,0 +1,46 @@
+"""Log-mel front end + compact CNN."""
+import torch
+import torch.nn as nn
+import torchaudio
+
+from . import config as C
+
+
+class LogMel(nn.Module):
+    """waveform (B, 16000) float in [-1, 1] -> (B, 1, 40, 101) log-mel"""
+
+    def __init__(self):
+        super().__init__()
+        self.mel = torchaudio.transforms.MelSpectrogram(
+            sample_rate=C.SR, n_fft=C.N_FFT, hop_length=C.HOP, n_mels=C.N_MELS)
+
+    def forward(self, x):
+        return torch.log(self.mel(x) + 1e-6).unsqueeze(1)
+
+
+def conv_block(cin, cout):
+    return nn.Sequential(nn.Conv2d(cin, cout, 3, padding=1, bias=False), nn.BatchNorm2d(cout), nn.ReLU())
+
+
+class KWSNet(nn.Module):
+    """Small CNN, ~94k parameters. Includes the front end, so the saved model
+    takes raw 1 s waveforms."""
+
+    def __init__(self, n_classes=C.N_CLASSES):
+        super().__init__()
+        self.front = LogMel()
+        self.body = nn.Sequential(
+            conv_block(1, 32), nn.MaxPool2d(2),
+            conv_block(32, 64), nn.MaxPool2d(2),
+            conv_block(64, 64), nn.MaxPool2d(2),
+            conv_block(64, 64),
+            nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(0.2),
+            nn.Linear(64, n_classes),
+        )
+
+    def forward(self, wav):
+        return self.body(self.front(wav))
+
+
+def n_params(model):
+    return sum(p.numel() for p in model.parameters())
