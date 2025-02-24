@@ -14,10 +14,11 @@ from kws.data import fix_length, list_clips, read_wav
 def main():
     clips = list_clips()
     # speakers must not cross partitions (the official lists hash by speaker)
-    # print(clips.groupby("split").speaker.nunique())
     spk = {s: set(d.speaker) for s, d in clips.groupby("split")}
     overlap = {f"{a}&{b}": len(spk[a] & spk[b]) for a, b in [("train", "val"), ("train", "test"), ("val", "test")]}
     assert not any(overlap.values()), overlap
+    noise = [f for fs in C.NOISE_FILES.values() for f in fs]
+    assert len(noise) == len(set(noise)), "a noise file is in two partitions"
 
     C.CACHE.mkdir(exist_ok=True)
     summary = {"speaker_overlap": overlap, "splits": {}}
@@ -35,6 +36,7 @@ def main():
         summary["splits"][split] = {
             "clips": len(d), "speakers": int(d.speaker.nunique()), "shorter_than_1s": int(short),
             "per_label": {C.LABELS[k]: int(v) for k, v in d.label.value_counts().sort_index().items()},
+            "noise_files": C.NOISE_FILES[split],
         }
         print(split, summary["splits"][split])
 

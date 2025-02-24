@@ -1,5 +1,5 @@
 """Speech Commands v0.02: official split lists, speakers, decoded-audio cache,
-background noise."""
+background noise per partition."""
 import numpy as np
 import pandas as pd
 from scipy.io import wavfile
@@ -50,10 +50,9 @@ def load_cache(split):
     return meta, audio
 
 
-def load_noise(data_dir=C.DATA_DIR):
-    """All background recordings as float32 in [-1, 1]."""
-    files = sorted((data_dir / "_background_noise_").glob("*.wav"))
-    return [read_wav(f).astype(np.float32) / 32768 for f in files]
+def load_noise(split, data_dir=C.DATA_DIR):
+    """Background recordings for one partition, as float32 in [-1, 1]."""
+    return [read_wav(data_dir / "_background_noise_" / f).astype(np.float32) / 32768 for f in C.NOISE_FILES[split]]
 
 
 def silence_clips(noise, n, rng):

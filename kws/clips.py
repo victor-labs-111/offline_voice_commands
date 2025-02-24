@@ -1,5 +1,5 @@
 """Clip-level datasets: training sampler with augmentation, and the fixed
-val/test clip sets (official lists + silence cut from background noise)."""
+val/test clip sets (official lists + silence cut from that partition's noise)."""
 import numpy as np
 import pandas as pd
 import torch
@@ -17,7 +17,7 @@ def eval_set(split, seed=C.SEED):
     meta, audio = load_cache(split)
     rng = np.random.default_rng(seed + {"train": 0, "val": 1, "test": 2}[split])
     n_sil = int(round(C.SILENCE_EVAL_FRACTION * len(meta)))
-    sil = silence_clips(load_noise(), n_sil, rng)
+    sil = silence_clips(load_noise(split), n_sil, rng)
     sil_meta = pd.DataFrame({"path": [f"{C.SILENCE}/{split}_{i:04d}" for i in range(n_sil)],
                              "word": C.SILENCE, "split": split, "speaker": "", "label": SIL})
     meta = pd.concat([meta, sil_meta], ignore_index=True)
@@ -27,11 +27,12 @@ def eval_set(split, seed=C.SEED):
 
 class TrainSampler:
     """One epoch = every command clip + a fresh random draw of unknown clips
-    + generated silence. Augmentation: time shift and background noise."""
+    + generated silence. Augmentation: time shift and background noise from
+    the training noise files only."""
 
     def __init__(self, seed=C.SEED):
         self.meta, self.audio = load_cache("train")
-        self.noise = load_noise()
+        self.noise = load_noise("train")
         self.rng = np.random.default_rng(seed)
         self.cmd_idx = np.flatnonzero(self.meta.label.values < len(C.COMMANDS))
         self.unk_idx = np.flatnonzero(self.meta.label.values == UNK)

@@ -16,6 +16,14 @@ UNKNOWN, SILENCE = "_unknown_", "_silence_"
 LABELS = COMMANDS + [UNKNOWN, SILENCE]
 N_CLASSES = len(LABELS)
 
+# background recordings: whole files go to one partition each, so no noise
+# audio is shared between train / val / test
+NOISE_FILES = {
+    "train": ["doing_the_dishes.wav", "white_noise.wav"],
+    "val": ["exercise_bike.wav", "pink_noise.wav"],
+    "test": ["running_tap.wav", "dude_miaowing.wav"],
+}
+
 # log-mel front end
 N_FFT = 480      # 30 ms
 HOP = 160        # 10 ms
