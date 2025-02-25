@@ -29,6 +29,9 @@ class KWSNet(nn.Module):
     def __init__(self, n_classes=C.N_CLASSES):
         super().__init__()
         self.front = LogMel()
+        # per-band normalisation of the log-mel input, fitted on training data
+        self.register_buffer("mu", torch.zeros(1, 1, C.N_MELS, 1))
+        self.register_buffer("sd", torch.ones(1, 1, C.N_MELS, 1))
         self.body = nn.Sequential(
             conv_block(1, 32), nn.MaxPool2d(2),
             conv_block(32, 64), nn.MaxPool2d(2),
@@ -39,7 +42,8 @@ class KWSNet(nn.Module):
         )
 
     def forward(self, wav):
-        return self.body(self.front(wav))
+        f = (self.front(wav) - self.mu) / self.sd
+        return self.body(f)
 
 
 def n_params(model):

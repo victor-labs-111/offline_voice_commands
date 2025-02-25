@@ -11,7 +11,21 @@ import torch
 from kws import config as C
 from kws.clips import TrainSampler, eval_set, predict_proba
 from kws.metrics import macro_f1
-from kws.model import KWSNet, n_params
+from kws.model import KWSNet, LogMel, n_params
+
+
+def fit_input_norm(model, sampler, n_batches=20):
+    """Per-band mean / std of the log-mel input over a few training batches."""
+    front = LogMel()
+    feats = []
+    with torch.inference_mode():
+        idx = sampler.epoch()
+        for b in range(n_batches):
+            x, _ = sampler.batch(idx[b * C.BATCH:(b + 1) * C.BATCH])
+            feats.append(front(x))
+    f = torch.cat(feats)
+    model.mu.copy_(f.mean(dim=(0, 3), keepdim=True)[0:1])
+    model.sd.copy_(f.std(dim=(0, 3), keepdim=True)[0:1])
 
 
 def main():
@@ -24,6 +38,7 @@ def main():
     vy = vmeta.label.values
 
     model = KWSNet()
+    fit_input_norm(model, sampler)
     print("params", n_params(model))
     opt = torch.optim.Adam(model.parameters(), lr=C.LR)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, C.EPOCHS)

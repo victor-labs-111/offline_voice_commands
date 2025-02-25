@@ -1,5 +1,7 @@
 """Speech Commands v0.02: official split lists, speakers, decoded-audio cache,
 background noise per partition."""
+import warnings
+
 import numpy as np
 import pandas as pd
 from scipy.io import wavfile
@@ -30,7 +32,10 @@ def list_clips(data_dir=C.DATA_DIR):
 
 
 def read_wav(path):
-    sr, x = wavfile.read(path)
+    with warnings.catch_warnings():
+        # some noise files carry an extra (non-data) chunk, harmless
+        warnings.simplefilter("ignore", wavfile.WavFileWarning)
+        sr, x = wavfile.read(path)
     assert sr == C.SR, (path, sr)
     assert x.dtype == np.int16 and x.ndim == 1, path
     return x
