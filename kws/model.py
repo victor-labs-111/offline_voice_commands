@@ -1,4 +1,5 @@
-"""Log-mel front end + compact CNN."""
+"""Log-mel front end + compact CNN, and the spectral-statistics baseline."""
+import numpy as np
 import torch
 import torch.nn as nn
 import torchaudio
@@ -48,3 +49,14 @@ class KWSNet(nn.Module):
 
 def n_params(model):
     return sum(p.numel() for p in model.parameters())
+
+
+@torch.inference_mode()
+def spectral_stats(wav, batch=2048):
+    """Baseline features: mean and std of each log-mel band over time (80 values)."""
+    front = LogMel()
+    out = []
+    for i in range(0, len(wav), batch):
+        f = front(torch.as_tensor(np.asarray(wav[i:i + batch], np.float32))).squeeze(1)
+        out.append(torch.cat([f.mean(-1), f.std(-1)], 1).numpy())
+    return np.concatenate(out)

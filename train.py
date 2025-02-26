@@ -1,17 +1,24 @@
-"""Train the CNN, keep the epoch with the best val macro-F1.
+"""Train the spectral baseline and the CNN; pick the CNN epoch on val clips.
 
     python train.py
+
+Writes models/baseline.npz, models/kws_cnn.pt, results/train_log.csv,
+results/baseline_val.json.
 """
+import json
 import time
 
 import numpy as np
 import pandas as pd
 import torch
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 from kws import config as C
 from kws.clips import TrainSampler, eval_set, predict_proba
 from kws.metrics import macro_f1
-from kws.model import KWSNet, LogMel, n_params
+from kws.model import KWSNet, LogMel, n_params, spectral_stats
 
 
 def fit_input_norm(model, sampler, n_batches=20):
@@ -28,6 +35,25 @@ def fit_input_norm(model, sampler, n_batches=20):
     model.sd.copy_(f.std(dim=(0, 3), keepdim=True)[0:1])
 
 
+def baseline(sampler, val_audio, val_y):
+    """Logistic regression on per-band log-mel mean / std, trained on one
+    augmented epoch."""
+    idx = sampler.epoch()
+    xs, ys = [], []
+    for b in range(0, len(idx), 1024):
+        x, y = sampler.batch(idx[b:b + 1024])
+        xs.append(spectral_stats(x.numpy()))
+        ys.append(y.numpy())
+    clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, C=1.0))
+    clf.fit(np.concatenate(xs), np.concatenate(ys))
+    pred = clf.predict(spectral_stats(val_audio))
+    sc = clf.named_steps["standardscaler"]
+    lr = clf.named_steps["logisticregression"]
+    np.savez(C.MODELS / "baseline.npz", mean=sc.mean_, scale=sc.scale_, coef=lr.coef_, intercept=lr.intercept_)
+    return {"val_macro_f1": macro_f1(val_y, pred), "val_acc": float((pred == val_y).mean()),
+            "train_clips": int(len(idx))}
+
+
 def main():
     torch.manual_seed(C.SEED)
     torch.set_num_threads(2)
@@ -36,6 +62,13 @@ def main():
     sampler = TrainSampler()
     vmeta, vaudio = eval_set("val")
     vy = vmeta.label.values
+
+    t0 = time.time()
+    b = baseline(TrainSampler(seed=C.SEED + 100), vaudio, vy)
+    b["seconds"] = round(time.time() - t0)
+    print("baseline", b)
+    with open(C.RESULTS / "baseline_val.json", "w") as f:
+        json.dump(b, f, indent=2)
 
     model = KWSNet()
     fit_input_norm(model, sampler)
