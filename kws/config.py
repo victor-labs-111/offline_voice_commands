@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.environ.get("SPEECH_COMMANDS", ROOT / "data" / "speech_commands_v0.02"))
 CACHE = ROOT / "cache"          # decoded audio (git-ignored)
+REPLAYS = ROOT / "replays"      # replay manifests are committed, audio is rebuilt
 MODELS = ROOT / "models"
 RESULTS = ROOT / "results"
 

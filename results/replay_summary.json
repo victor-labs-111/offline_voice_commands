@@ -1,0 +1,76 @@
+{
+  "val/mixed": {
+    "minutes": 30,
+    "hours": 0.5,
+    "clips": 601,
+    "command_events": 317,
+    "unknown_clips": 284,
+    "speakers": 191,
+    "noise_files": [
+      "exercise_bike.wav",
+      "pink_noise.wav"
+    ],
+    "events_per_command": {
+      "yes": 34,
+      "no": 31,
+      "up": 27,
+      "down": 29,
+      "left": 27,
+      "right": 23,
+      "on": 34,
+      "off": 34,
+      "stop": 34,
+      "go": 44
+    }
+  },
+  "val/command_free": {
+    "minutes": 120,
+    "hours": 2.0,
+    "clips": 2398,
+    "command_events": 0,
+    "unknown_clips": 2398,
+    "speakers": 244,
+    "noise_files": [
+      "exercise_bike.wav",
+      "pink_noise.wav"
+    ],
+    "events_per_command": {}
+  },
+  "test/mixed": {
+    "minutes": 30,
+    "hours": 0.5,
+    "clips": 601,
+    "command_events": 302,
+    "unknown_clips": 299,
+    "speakers": 191,
+    "noise_files": [
+      "dude_miaowing.wav",
+      "running_tap.wav"
+    ],
+    "events_per_command": {
+      "yes": 37,
+      "no": 23,
+      "up": 40,
+      "down": 22,
+      "left": 31,
+      "right": 32,
+      "on": 16,
+      "off": 32,
+      "stop": 38,
+      "go": 31
+    }
+  },
+  "test/command_free": {
+    "minutes": 120,
+    "hours": 2.0,
+    "clips": 2392,
+    "command_events": 0,
+    "unknown_clips": 2392,
+    "speakers": 237,
+    "noise_files": [
+      "dude_miaowing.wav",
+      "running_tap.wav"
+    ],
+    "events_per_command": {}
+  }
+}
