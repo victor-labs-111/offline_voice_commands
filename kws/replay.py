@@ -23,10 +23,11 @@ CHUNK_S = (5.0, 15.0)
 GAP_S = (1.0, 3.0)
 
 
-def build_manifest(split, kind, minutes, seed):
+def build_manifest(split, kind, minutes, seed, exclude=()):
     assert kind in ("mixed", "command_free")
     rng = np.random.default_rng(seed)
     meta, _ = load_cache(split)
+    meta = meta[~meta.path.isin(set(exclude))]   # e.g. clips already used in the other stream
     n_total = int(minutes * 60 * C.SR)
     noise_len = [len(x) for x in load_noise(split)]
 

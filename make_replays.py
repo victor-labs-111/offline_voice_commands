@@ -25,9 +25,11 @@ def main():
     for k, (split, kinds) in enumerate(PLAN.items()):
         meta, _ = load_cache(split)
         split_speakers = set(meta.speaker)
+        used = []
         for j, (kind, minutes) in enumerate(kinds.items()):
-            m = build_manifest(split, kind, minutes, seed=C.SEED + 10 * k + j)
+            m = build_manifest(split, kind, minutes, seed=C.SEED + 10 * k + j, exclude=used)
             clips = m[m.type == "clip"]
+            used += list(clips.source)
             # isolation: only this partition's speakers and noise files
             assert set(clips.speaker) <= split_speakers
             assert set(m[m.type == "noise"].source) <= set(C.NOISE_FILES[split])
@@ -40,6 +42,7 @@ def main():
                 "events_per_command": {C.LABELS[c]: int(n) for c, n in ev.label.value_counts().sort_index().items()},
             }
             print(split, kind, summary[f"{split}/{kind}"])
+        assert len(used) == len(set(used)), "a clip is used twice"
     with open(C.RESULTS / "replay_summary.json", "w") as f:
         json.dump(summary, f, indent=2)
 
