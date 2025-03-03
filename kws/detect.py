@@ -7,8 +7,9 @@ trigger fired less than `cooldown` seconds before.
 
 Matching: a detection at time t can match an event [start, end] of the same
 class if the detection window overlaps it (start < t < end + 1 s). Each
-event is matched at most once (first detection wins). Detections that don't
-match anything are false activations.
+event is matched at most once (first detection wins); every other detection
+is unmatched and counts as a false activation, including repeated detections
+of an already-matched event ("duplicates").
 """
 import numpy as np
 import torch
@@ -60,8 +61,9 @@ def match(dets, events):
     """One-to-one matching of detections to same-class events.
 
     events: DataFrame with label, start, end (s). Returns a dict with the
-    matched pairs and the unmatched detections ('wrong_class' if the window
-    overlaps an event of another class, else 'spurious')."""
+    matched pairs and every unmatched detection labelled as 'duplicate'
+    (same class as an event its window overlaps, which was already matched),
+    'wrong_class' (overlaps a different-class event only) or 'spurious'."""
     ev = events.reset_index(drop=True)
     matched_by = np.full(len(ev), -1)
     pairs, unmatched = [], []
@@ -74,10 +76,9 @@ def match(dets, events):
             matched_by[i] = j
             pairs.append({"event": int(i), "time": t, "label": c, "prob": p,
                           "delay_from_end": t - ends[i], "delay_from_start": t - starts[i]})
-        elif (overlap & (labels == c)).any():
-            continue  # same event again, already counted
         else:
-            kind = "wrong_class" if overlap.any() else "spurious"
+            kind = ("duplicate" if (overlap & (labels == c)).any()
+                    else "wrong_class" if overlap.any() else "spurious")
             unmatched.append({"time": t, "label": c, "prob": p, "kind": kind})
     return {"n_events": len(ev), "matched": pairs, "unmatched": unmatched, "matched_by": matched_by}
 
