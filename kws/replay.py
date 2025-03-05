@@ -75,7 +75,8 @@ def render(manifest, split, n_samples=None):
     for r in manifest.itertuples():
         if r.type == "noise":
             src = by_name[r.source]
-            idx = (r.src_offset + np.arange(r.length)) % len(src)   # wrap around the recording
+            # src_offset is NaN for clip rows, so it comes back from the csv as float
+            idx = (int(r.src_offset) + np.arange(r.length)) % len(src)   # wrap around the recording
             seg = src[idx]
             seg = seg / (np.sqrt((seg ** 2).mean()) + 1e-12) * r.target_rms
             out[r.start:r.start + r.length] += seg
