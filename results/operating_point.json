@@ -1,0 +1,17 @@
+{
+  "stride": 0.25,
+  "smooth": 3.0,
+  "threshold": 0.95,
+  "cooldown": 0.5,
+  "recall": 0.6529968454258676,
+  "fa_per_hour_command_free": 1.0,
+  "fa_per_hour_mixed": 4.0,
+  "duplicates_mixed": 0.0,
+  "median_delay_from_end": 0.17293749999998909,
+  "rule": "max val recall with command-free FA/h <= 1.0",
+  "val_hours": {
+    "mixed": 0.5,
+    "command_free": 2.0
+  },
+  "val_events": 317
+}
