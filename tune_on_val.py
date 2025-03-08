@@ -3,7 +3,9 @@
     python tune_on_val.py
 
 Rule: highest event recall on val/mixed with at most MAX_FA_PER_HOUR false
-activations per hour on val/command_free; ties -> lower median delay.
+activations per hour on val/command_free AND at most MAX_MIXED_FA_PER_HOUR
+unmatched detections per hour on val/mixed (duplicates and wrong-class
+triggers only show up there); ties -> lower median delay.
 Writes results/val_grid.csv and results/operating_point.json.
 """
 import itertools
@@ -23,6 +25,7 @@ SMOOTH = (1, 3)
 THRESHOLDS = (0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99)
 COOLDOWNS = (0.5, 1.0, 1.5)
 MAX_FA_PER_HOUR = 1.0
+MAX_MIXED_FA_PER_HOUR = 10.0
 
 
 def load_model():
@@ -67,10 +70,13 @@ def main():
     grid = pd.DataFrame(rows)
     grid.to_csv(C.RESULTS / "val_grid.csv", index=False, float_format="%.4f")
 
-    ok = grid[grid.fa_per_hour_command_free <= MAX_FA_PER_HOUR]
+    ok = grid[(grid.fa_per_hour_command_free <= MAX_FA_PER_HOUR) & (grid.fa_per_hour_mixed <= MAX_MIXED_FA_PER_HOUR)]
     best = ok.sort_values(["recall", "median_delay_from_end"], ascending=[False, True]).iloc[0]
-    op = {k: (float(v) if isinstance(v, (float, np.floating)) else int(v)) for k, v in best.items()}
-    op.update({"rule": f"max val recall with command-free FA/h <= {MAX_FA_PER_HOUR}",
+    op = {k: float(v) for k, v in best.items()}
+    op["smooth"] = int(op["smooth"])
+    op["duplicates_mixed"] = int(op["duplicates_mixed"])
+    op.update({"rule": f"max val recall with command-free FA/h <= {MAX_FA_PER_HOUR} "
+                       f"and mixed unmatched/h <= {MAX_MIXED_FA_PER_HOUR}",
                "val_hours": {"mixed": mixed_s / 3600, "command_free": cf_s / 3600}, "val_events": len(ev)})
     with open(C.RESULTS / "operating_point.json", "w") as f:
         json.dump(op, f, indent=2)
