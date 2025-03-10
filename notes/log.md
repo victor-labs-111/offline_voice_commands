@@ -15,3 +15,5 @@
 **2025-03-07** val grid: stride {0.1, 0.25, 0.5} x smooth {1, 3} x threshold x cooldown {0.5, 1, 1.5}. under 1 FA/h (command-free): stride 0.25, smooth 3, thr 0.95, cooldown 0.5, recall 0.65.
 
 **2025-03-08** looking at the grid: the best point under 0.5 FA/h (stride 0.1) fires 268 times per hour on the *mixed* stream, 133 of the 134 unmatched detections are duplicates - the command-free stream can't show duplicates because it has no commands. rule now also caps mixed unmatched at 10/h. same point chosen. FROZEN.
+
+**2025-03-10** test clips: 0.909 macro-F1 [0.893, 0.924]. test replay at the frozen point: recall 0.57, 7 false activations in 2 h (3.5/h). val had 2 in 2 h. the budget doesn't hold, and 2 h is not much negative audio.

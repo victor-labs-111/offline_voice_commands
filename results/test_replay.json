@@ -1,0 +1,110 @@
+{
+  "operating_point": {
+    "stride": 0.25,
+    "smooth": 3,
+    "threshold": 0.95,
+    "cooldown": 0.5
+  },
+  "audio_hours": {
+    "mixed": 0.5,
+    "command_free": 2.0
+  },
+  "events": 302,
+  "event_recall": 0.5695364238410596,
+  "event_recall_ci": {
+    "lo": 0.501660584935461,
+    "hi": 0.6323387944054106,
+    "units": 147
+  },
+  "false_activations": {
+    "command_free": {
+      "rate": 3.5,
+      "lo": 1.4071815257599327,
+      "hi": 7.211337680851188,
+      "count": 7,
+      "hours": 2.0
+    },
+    "mixed_unmatched": {
+      "rate": 2.0,
+      "lo": 0.05063561596857975,
+      "hi": 11.143286781877796,
+      "count": 1,
+      "hours": 0.5
+    },
+    "mixed_unmatched_by_kind": {
+      "spurious": 1
+    }
+  },
+  "delay_from_clip_end_s": {
+    "p10": -0.07859999999996034,
+    "p50": 0.1329062500000191,
+    "p90": 0.38667500000008215
+  },
+  "delay_from_clip_start_s": {
+    "p10": 0.9214000000000396,
+    "p50": 1.132906250000019,
+    "p90": 1.3866750000000823
+  },
+  "per_command": [
+    {
+      "word": "down",
+      "detected": 11,
+      "events": 22,
+      "recall": 0.5
+    },
+    {
+      "word": "go",
+      "detected": 16,
+      "events": 31,
+      "recall": 0.5161290322580645
+    },
+    {
+      "word": "left",
+      "detected": 22,
+      "events": 31,
+      "recall": 0.7096774193548387
+    },
+    {
+      "word": "no",
+      "detected": 11,
+      "events": 23,
+      "recall": 0.4782608695652174
+    },
+    {
+      "word": "off",
+      "detected": 17,
+      "events": 32,
+      "recall": 0.53125
+    },
+    {
+      "word": "on",
+      "detected": 10,
+      "events": 16,
+      "recall": 0.625
+    },
+    {
+      "word": "right",
+      "detected": 14,
+      "events": 32,
+      "recall": 0.4375
+    },
+    {
+      "word": "stop",
+      "detected": 25,
+      "events": 38,
+      "recall": 0.6578947368421053
+    },
+    {
+      "word": "up",
+      "detected": 15,
+      "events": 40,
+      "recall": 0.375
+    },
+    {
+      "word": "yes",
+      "detected": 31,
+      "events": 37,
+      "recall": 0.8378378378378378
+    }
+  ]
+}

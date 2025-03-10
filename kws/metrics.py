@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.stats import chi2
 from sklearn.metrics import f1_score
 
 from . import config as C
@@ -24,3 +25,10 @@ def speaker_bootstrap(speakers, stat, n_boot=1000, seed=0):
         vals.append(stat(np.concatenate([groups[j] for j in pick])))
     lo, hi = np.quantile(vals, [0.025, 0.975])
     return {"lo": float(lo), "hi": float(hi), "units": len(groups)}
+
+
+def poisson_rate_ci(count, hours, alpha=0.05):
+    """Exact (Garwood) interval for a rate per hour."""
+    lo = 0.0 if count == 0 else chi2.ppf(alpha / 2, 2 * count) / 2
+    hi = chi2.ppf(1 - alpha / 2, 2 * count + 2) / 2
+    return {"rate": count / hours, "lo": lo / hours, "hi": hi / hours, "count": int(count), "hours": hours}
