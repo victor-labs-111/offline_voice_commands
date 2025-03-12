@@ -17,3 +17,5 @@
 **2025-03-08** looking at the grid: the best point under 0.5 FA/h (stride 0.1) fires 268 times per hour on the *mixed* stream, 133 of the 134 unmatched detections are duplicates - the command-free stream can't show duplicates because it has no commands. rule now also caps mixed unmatched at 10/h. same point chosen. FROZEN.
 
 **2025-03-10** test clips: 0.909 macro-F1 [0.893, 0.924]. test replay at the frozen point: recall 0.57, 7 false activations in 2 h (3.5/h). val had 2 in 2 h. the budget doesn't hold, and 2 h is not much negative audio.
+
+**2025-03-12** latency: 2.3 ms per step (p99 3.3 ms) on one core, i.e. ~1% at 0.25 s stride. RSS is ~410 MB but that's torch itself.

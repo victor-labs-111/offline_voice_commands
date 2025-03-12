@@ -1,0 +1,44 @@
+{
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 2,
+    "machine": "x86_64",
+    "python": "3.11.11",
+    "torch": "2.6.0+cu124"
+  },
+  "model": {
+    "parameters": 93676,
+    "file_bytes": 426492
+  },
+  "stride_s": 0.25,
+  "timing": [
+    {
+      "threads": 1,
+      "steps": 2000,
+      "ms": {
+        "p50": 2.27325249943533,
+        "p90": 2.5315629000033373,
+        "p99": 3.3248109693886354,
+        "max": 6.418646000383887
+      },
+      "real_time_factor_p99": 0.013299243877554542
+    },
+    {
+      "threads": 2,
+      "steps": 2000,
+      "ms": {
+        "p50": 2.0327524998720037,
+        "p90": 2.593091500057201,
+        "p99": 3.5084289311998873,
+        "max": 5.6685740000830265
+      },
+      "real_time_factor_p99": 0.014033715724799549
+    }
+  ],
+  "memory_mb": {
+    "rss_after_imports": 408.37890625,
+    "rss_after_model_load": 417.35546875,
+    "peak_rss": 434.8125,
+    "note": "process RSS includes the python interpreter and torch libraries; the model itself is the file size"
+  }
+}
