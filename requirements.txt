@@ -1,10 +1,10 @@
-torch
-torchaudio
-numpy
-scipy
-scikit-learn
-pandas
-matplotlib
-psutil
-pytest
-jupyter
+# python 3.11.11, CPU
+torch==2.6.0
+torchaudio==2.6.0
+numpy==2.2.3
+scipy==1.15.1
+scikit-learn==1.6.1
+pandas==2.2.3
+matplotlib==3.10.0
+psutil==7.0.0
+pytest==8.3.4

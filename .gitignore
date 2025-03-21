@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
+.venv/
 .ipynb_checkpoints/
-# dataset is outside the repo
+.pytest_cache/
+# dataset and decoded audio stay outside git (both can be symlinks)
 data/speech_commands_v0.02
 cache
