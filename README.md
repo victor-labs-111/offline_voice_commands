@@ -50,6 +50,13 @@ One streaming step = update the 1 s ring buffer, log-mel, CNN, argmax; batch 1, 
 
 At a 0.25 s stride that is ~1.3% of one core. Model file 426 KB (93,676 parameters, float32). Process memory: 408 MB RSS after importing torch, +9 MB to load the model, 435 MB peak while streaming - almost all of it is the PyTorch runtime, not the model. Hardware: Intel Xeon @ 2.30 GHz (cloud VM), 2 logical CPUs, Linux x86_64, Python 3.11.11, torch 2.6.0.
 
+## What this says
+
+* **Clip accuracy does not transfer.** 0.91 macro-F1 on isolated clips becomes 57% of commands detected at 3.5 false triggers per hour on continuous audio. In a stream the model sees every possible 1 s window, including half-words, words cut at the edge and unknown words; it has to be very sure (0.95) to keep false triggers down, and many real commands never reach that.
+* **The false-activation budget did not hold on test.** Val gave 2 false triggers in 2 hours, test 7 in 2 hours (interval 1.4-7.2 / h). With 2 hours of negative audio per split, a budget of "1 per hour" is decided by a handful of events; and test noise (running tap, cat) differs from val noise (exercise bike, pink noise).
+* **CPU cost is not the problem**: ~2-3 ms per step, a 0.4 MB model. The ~1.1 s delay from the start of a word is mostly the 1 s window itself (the decision comes ~0.13 s after the word's clip ends).
+* **Operating point recommendation**: as an always-listening command recogniser this is not practical - either keep the 0.95 threshold and accept missing ~40% of commands at a few false triggers per hour, or put it behind push-to-talk / a wake word, where a lower threshold (0.8: 75% recall) is acceptable because false triggers only matter while it is listening. More negative audio is needed before trusting any rate below ~2 per hour.
+
 ## Method
 
 * data: official `validation_list.txt` / `testing_list.txt`; speakers do not cross splits (checked). The 6 background recordings are split by file (train: dishes + white noise, val: exercise bike + pink noise, test: running tap + cat). `_unknown_` = the 25 other words, `_silence_` = crops of the partition's own noise. See `data/README.md`.
@@ -74,3 +81,11 @@ python eval_replay.py           # test replays at the frozen point
 python measure_latency.py
 pytest
 ```
+
+## Limitations
+
+* simulated replay from 1 s clips; real speech, far-field audio and other microphones are not covered
+* 2 hours of negative audio per split, so false-activation rates have wide intervals
+* the test noise set is two recordings
+* one model size, no quantisation (the cost is already small); latency measured on a cloud VM core, not on a phone or a Raspberry Pi
+* single training run, no seed variation; val macro-F1 still moved by up to 0.1 between neighbouring epochs
